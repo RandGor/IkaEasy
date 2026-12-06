@@ -44,6 +44,7 @@ class Page extends Parent {
             if (repDate !== battle.date) {
                 $link.addClass('ikaeasy_icon_ikalogs_old');
             }
+            $link.on('click', event => event.stopPropagation());
             $td.prepend($link);
         });
 
