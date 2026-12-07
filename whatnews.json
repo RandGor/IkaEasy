@@ -1,37 +1,33 @@
 {
-    "version": "4.0.0.7",
+    "version": "4.0.0.8",
     "enabled": true,
     "text": {
-        "ru": "IkaEasy V4 4.0.0.7 добавляет сортировки во все вкладки управления империей и гуляющего учёного, а также исправляет сброс прокрутки таблицы.",
-        "en": "IkaEasy V4 4.0.0.7 adds sorting to every Empire overview tab and a wandering scientist, and fixes the table scroll position resetting."
+        "ru": "В IkaEasy V4 4.0.0.8 исправлены расчёт добычи в шпионских отчётах, запросы уровней шахт и обработка клавиш в окнах расширения.",
+        "en": "IkaEasy V4 4.0.0.8 fixes loot calculations in spy reports, mine level requests, and keyboard handling in extension windows."
     },
     "new": {
-        "ru": [
-            "Города можно сортировать по уровням зданий, показателям ресурсов, численности войск и флота, уровню укрытия, свободным и назначенным шпионам и количеству целей.",
-            "Нажатия на заголовок столбца переключают порядок: по возрастанию, по убыванию и исходный. Сортировка сохраняется при обновлении данных и переключении вкладок в пределах открытой страницы игры.",
-            "По городу гуляет учёный IkaEasy: восемь направлений движения, дороги обычных жителей, тень и десять реплик при наведении. Его можно включить или выключить в настройках."
-        ],
-        "en": [
-            "Sort cities by building levels, resource statistics, troop and fleet counts, safehouse level, free and assigned spies, and target count.",
-            "Click a column header to cycle through ascending, descending, and original order. Sorting is retained across data refreshes and tab switches within the current game page.",
-            "An IkaEasy scientist walks around the city with eight movement directions, routes learned from native citizens, a shadow, and ten hover quotes. You can turn the scientist on or off in settings."
-        ]
+        "ru": [],
+        "en": []
     },
     "fixed": {
         "ru": [
-            "Таблица зданий больше не возвращается к началу при быстром переключении вкладок во время синхронизации ресурсов. Сама синхронизация завершается и сохраняет данные.",
-            "Иконки зданий при наведении на столбец переключаются на другой ряд спрайта; убрана бледная подсветка кнопки сортировки."
+            "В каждом шпионском отчёте о ресурсах появляется один калькулятор добычи. Уровень склада запоминается отдельно для каждого города.",
+            "Карта запрашивает уровни шахт только в игровом мире. Если данных нет, на острове отображаются прочерки.",
+            "Порт продолжает обрабатывать перевозки, если у груза отсутствует иконка ресурса. Расширение сохраняет распределение культурных ценностей по городам.",
+            "В военном советнике значок IkaLogs открывает сохранённый отчёт, а название боя открывает отчёт в игре. Строки без номера боя больше не мешают загрузке значков.",
+            "Обычные клавиши теперь работают в игре и при открытом окне IkaEasy. Закрытое окно перестаёт реагировать на Escape."
         ],
         "en": [
-            "The Buildings table no longer jumps back to the start when switching tabs quickly during resource synchronization. Synchronization still completes and saves its data.",
-            "Building icons now switch to the alternate sprite row when hovering over a column, and the sorting button's pale hover overlay has been removed."
+            "Each spy resource report shows one loot calculator. Warehouse levels are saved separately for each target city.",
+            "The map requests mine levels only on game worlds and shows dashes when data is unavailable.",
+            "The port continues processing shipments with missing resource icons. The extension records cultural goods assignments for each city.",
+            "In the military advisor, the IkaLogs icon opens the saved report and the battle title opens the in-game report. Rows without a combat ID no longer interrupt the list.",
+            "Other keys reach the game while an IkaEasy window is open. Closed windows stop handling Escape."
         ]
     },
     "hotfix": {
         "ru": [],
         "en": []
     },
-    "options": [
-        "city_mascot"
-    ]
+    "options": []
 }

@@ -6,6 +6,19 @@ The project follows its existing four-part version format. Dates use `YYYY-MM-DD
 
 ## [Unreleased]
 
+## [4.0.0.8] - 2026-12-07
+
+### Fixed
+
+- Each spy resource report now shows one loot calculator, including after a refresh. Warehouse levels are saved per target city, and the totals update when the report changes.
+- World map mine levels are requested only for a recognized game world. Missing or invalid levels appear as dashes.
+- A missing resource icon in a cargo list no longer interrupts port updates. The museum now records the number of cultural goods assigned to each city.
+- The military advisor skips rows without a combat report ID. Clicking the IkaLogs icon opens the saved report, while clicking the title opens the in-game report.
+- Game view refreshes no longer try to load missing extension controllers.
+- Closing an IkaEasy window removes its Escape handler. Other keys reach the game while the window is open, and closing one window preserves the other window's handler.
+
+Thanks to [@CreaaZ-Official](https://github.com/CreaaZ-Official) for reporting and fixing bugs in [#2](https://github.com/RandGor/IkaEasy/pull/2), [#3](https://github.com/RandGor/IkaEasy/pull/3), and [#4](https://github.com/RandGor/IkaEasy/pull/4).
+
 ## [4.0.0.7] - 2026-10-01
 
 ### Added
@@ -158,7 +171,9 @@ IkaEasy V4 is the first major release under RandGor's independently maintained f
 
 Earlier history is available on the [GitHub tags page](https://github.com/RandGor/IkaEasy/tags).
 
-[Unreleased]: https://github.com/RandGor/IkaEasy/compare/4.0.0.6...HEAD
+[Unreleased]: https://github.com/RandGor/IkaEasy/compare/4.0.0.8...HEAD
+[4.0.0.8]: https://github.com/RandGor/IkaEasy/compare/4.0.0.7...4.0.0.8
+[4.0.0.7]: https://github.com/RandGor/IkaEasy/compare/4.0.0.6...4.0.0.7
 [4.0.0.6]: https://github.com/RandGor/IkaEasy/compare/4.0.0.5...4.0.0.6
 [4.0.0.5]: https://github.com/RandGor/IkaEasy/compare/4.0.0.4...4.0.0.5
 [4.0.0.4]: https://github.com/RandGor/IkaEasy/compare/4.0.0.3...4.0.0.4
