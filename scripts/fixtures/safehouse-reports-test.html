@@ -93,6 +93,39 @@ try {
     await Promise.resolve();
     checkTables([7, 0, 0, 7]);
 
+    // Keep an editable report on screen while the game replaces its city row.
+    const detachedCity = tables().eq(1).closest('tr.report').prev().detach();
+    input(1, 9); // Before the observer runs.
+    expect(getItem('warehouse-level'), {'41': 0, '42': 7});
+    input(2, 3); // A different report still points to city 41.
+    expect(tables().eq(1).find('.js-warehouse').val(), '9');
+    await Promise.resolve();
+    tables().eq(1).closest('tr.report').before(detachedCity);
+    await Promise.resolve();
+
+    input(0, '1e1');
+    expect(tables().eq(0).find('.js-resource').first().text(), '+5,100');
+    expect(tables().eq(3).find('.js-resource').text(), '+5,100');
+    expect(getItem('warehouse-level'), {'41': 3, '42': 10});
+    const returningTable = tables().eq(0);
+    returningTable.find('.unitname').closest('tr').remove();
+    await Promise.resolve();
+    expect(returningTable.find(
+        '.ikaeasy-safehouse-column, .js-resource, .js-warehouse, .js-idle, .js-result-1, .js-result-2'
+    ).length, 0);
+    expect(returningTable.find('th').length, 2);
+    returningTable.append(resourceRow);
+    await Promise.resolve();
+
+    checkTables([10, 3, 3, 10]);
+    expect(returningTable.find('.js-result-1').text(), '+5,100');
+
+    // Removing only the metadata must also update a report the user hasn't touched.
+    detachedCity.detach();
+    await Promise.resolve();
+    checkTables([10, 0, 3, 10]);
+    expect(getItem('warehouse-level'), {'41': 3, '42': 10});
+
     page.selfDestroy();
     body.html(report(43));
     await Promise.resolve();

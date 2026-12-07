@@ -11,8 +11,13 @@ function resourceRows($table) {
 }
 
 function targetCity($table) {
-    const href = $table.closest('tr.report').prev().find('.targetCity a').attr('href');
+    const href = $table.closest('tr.report').prev().not('.report').find('.targetCity a').attr('href');
     return href?.match(/[?&]selectCity=(\d+)(?:[&#]|$)/)?.[1];
+}
+
+function warehouseLevel(field) {
+    if (!field.validity.valid) return null;
+    return field.value === '' ? 0 : field.valueAsNumber;
 }
 
 class Page extends Parent {
@@ -28,20 +33,24 @@ class Page extends Parent {
             this.root = root;
             $(root).on('input.ikaeasySafehouse', REPORT + ' .js-warehouse', event => {
                 const input = event.target;
-                const city = input.dataset.ikaeasyCity;
-                if (!input.validity.valid) return;
+                const $table = $(input).closest(REPORT);
+                const city = targetCity($table);
+                const level = warehouseLevel(input);
+                if (level === null) return;
                 if (!city) {
-                    this.refreshResourcesReports($(input).closest(REPORT));
+                    delete input.dataset.ikaeasyCity;
+                    this.refreshResourcesReports($table);
                     return;
                 }
-                const level = input.valueAsNumber || 0;
                 setItem('warehouse-level', {...getItem('warehouse-level'), [city]: level});
 
                 // Reports about the same target share its warehouse level.
                 $(root).find(REPORT + ' .js-warehouse').each((_, field) => {
-                    if (field.dataset.ikaeasyCity !== city) return;
+                    const $report = $(field).closest(REPORT);
+                    if (targetCity($report) !== city) return;
+                    field.dataset.ikaeasyCity = city;
                     if (field !== input) field.value = level;
-                    this.refreshResourcesReports($(field).closest(REPORT));
+                    this.refreshResourcesReports($report);
                 });
             }).on('change.ikaeasySafehouse', REPORT + ' .js-idle', event => {
                 this.refreshResourcesReports($(event.target).closest(REPORT));
@@ -58,6 +67,13 @@ class Page extends Parent {
                     const details = el.closest('tr')?.nextElementSibling;
                     if (details?.matches('tr.report')) {
                         details.querySelectorAll(REPORT).forEach(item => tables.add(item));
+                    }
+                    if (Array.from(change.removedNodes).some(node => node.nodeName === 'TR')) {
+                        const next = change.nextSibling;
+                        const row = next?.nodeType === 1 ? next : next?.nextElementSibling;
+                        if (row?.matches('tr.report')) {
+                            row.querySelectorAll(REPORT).forEach(item => tables.add(item));
+                        }
                     }
                     for (const node of change.addedNodes) {
                         if (node.nodeType !== 1) continue;
@@ -92,13 +108,18 @@ class Page extends Parent {
         const city = targetCity($table);
         const $rows = resourceRows($table);
         const $header = $($table[0].rows[0]);
-        if (!$rows.length || !$header.children('th').length) return;
-
-        // All DOM changes are synchronous once the template is ready.
         const title = LANGUAGE.getLocalizedString('safehouse_available_steal');
         const $columns = $header.children('th').filter((_, th) =>
             th.classList.contains(COLUMN) || th.textContent.trim() === title
         );
+        if (!$rows.length || !$header.children('th').length) {
+            $columns.remove();
+            $table.find('td.js-resource').remove();
+            $table.find('.js-warehouse, .js-idle, .js-result-1, .js-result-2').closest('tr').remove();
+            return;
+        }
+
+        // All DOM changes are synchronous once the template is ready.
         $columns.slice(1).remove();
         if (!$columns.length) $('<th class="count">').addClass(COLUMN).text(title).appendTo($header);
         else $columns.first().addClass(COLUMN);
@@ -133,7 +154,8 @@ class Page extends Parent {
     }
 
     refreshResourcesReports($table, $rows = resourceRows($table)) {
-        const level = getInt($table.find('.js-warehouse').val());
+        const level = warehouseLevel($table.find('.js-warehouse')[0]);
+        if (level === null) return;
         const idle = $table.find('.js-idle').prop('checked');
         const protectedResource = idle ? 15 + level * 80 : 100 + level * 480;
         let sum = 0;
