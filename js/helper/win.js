@@ -7,6 +7,13 @@ let activeWindow = null;
 class Win extends Event {
     constructor(data, force = false) {
         super();
+        this.closed = false;
+        this.onKeyDown = (event) => {
+            if (event.key === 'Escape' || event.keyCode === 27) {
+                event.stopPropagation();
+                this.remove();
+            }
+        };
 
         if ((activeWindow) && (!force)) {
             activeWindow.remove();
@@ -15,6 +22,9 @@ class Win extends Event {
         $('.templateView .close').click();
 
         Render('helper-win', data).then((tpl) => {
+            if (this.closed) {
+                return;
+            }
             this.$el = $(tpl);
 
             $('#container').append(this.$el);
@@ -25,18 +35,13 @@ class Win extends Event {
 
             draggable($('.ikaeasy-window-header', this.$el), this.$el);
 
-            $(document).on('keydown.esc', (e) => {
-                e.stopPropagation();
-                if (e.keyCode === 27) {
-                    this.remove();
-                }
-            });
+            $(document).on('keydown.esc', this.onKeyDown);
 
             this.getContent().css('max-height', $('body').height() - 250);
 
             // Хак нужен чтобы окно сразу не закрывалось если был открыт templateView через ссылку в адресной строке браузера
             if (!force) {
-                setTimeout(() => {
+                this.activationTimer = setTimeout(() => {
                     activeWindow = this;
                 }, 500);
             }
@@ -56,10 +61,17 @@ class Win extends Event {
     }
 
     remove() {
-        $(document).on('.esc');
-        this.$el.remove();
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        clearTimeout(this.activationTimer);
+        $(document).off('keydown.esc', this.onKeyDown);
+        this.$el?.remove();
 
-        activeWindow = null;
+        if (activeWindow === this) {
+            activeWindow = null;
+        }
         this.emit('close');
     }
 

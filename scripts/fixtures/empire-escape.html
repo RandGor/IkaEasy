@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Empire window keyboard regression</title>
+<div id="container"></div>
+<pre id="result">Running…</pre>
+<script src="/js/libs/jquery.js"></script>
+<script src="/js/libs/lodash.js"></script>
+<script type="module">
+    import Empire from '../../js/page/modules/empire.js';
+    import Win from '../../js/helper/win.js';
+
+    window.LANGUAGE = { getLocalizedString: key => key };
+    const empire = Object.create(Empire.prototype);
+    const result = document.getElementById('result');
+
+    function check(condition, message) {
+        if (!condition) throw new Error(message);
+    }
+
+    function handlers() {
+        return ($._data(document, 'events')?.keydown || []).filter(h => h.namespace === 'esc').length;
+    }
+
+    function press(key) {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    }
+
+    async function openEmpire() {
+        // The window and its templates are real. Skip loading game data for the first tab.
+        await new Promise(resolve => {
+            empire.changeTab = resolve;
+            empire.toggle(true);
+        });
+    }
+
+    try {
+        const bubbled = [];
+        window.addEventListener('keydown', event => bubbled.push(event.key));
+        for (let i = 0; i < 10; i++) {
+            await openEmpire();
+            check(handlers() === 1, 'Expected one active Empire handler');
+            press('a');
+            check(bubbled.length === i + 1 && bubbled[i] === 'a', 'Ordinary key did not reach window');
+            if (i % 2) {
+                press('Escape');
+            } else {
+                empire._window.$el.find('.ikaeasy-window-close').trigger('click');
+            }
+            check(!empire._window && handlers() === 0, 'Closed Empire retained its handler');
+        }
+
+        empire.toggle(true);
+        empire.close();
+        await openEmpire();
+        const other = new Win({ title: 'Second window' }, true);
+        await new Promise(resolve => other.on('ready', resolve));
+        check(handlers() === 2, 'Expected both window handlers');
+        empire.close();
+        check(handlers() === 1, 'Closing Empire removed the other handler');
+        press('Escape');
+        check(!other.$el[0].isConnected && handlers() === 0, 'Remaining window did not handle Escape');
+        press('Escape');
+        check(bubbled.length === 11 && bubbled[10] === 'Escape', 'Escape propagation was incorrect');
+        result.textContent = 'PASS';
+    } catch (error) {
+        result.textContent = 'FAIL ' + error.message;
+        throw error;
+    }
+</script>
+</html>
