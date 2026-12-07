@@ -138,6 +138,10 @@ The scraper validates level order and resource column counts before downloading 
 
 A version tag matching `manifest.json` triggers the release workflow. It validates the version, creates a clean ZIP archive, calculates its SHA-256 checksum, and prepares a draft GitHub Release.
 
+## Acknowledgments
+
+Thanks to [@CreaaZ-Official](https://github.com/CreaaZ-Official) for tracking down bugs in-game and contributing fixes for [spy reports](https://github.com/RandGor/IkaEasy/pull/2), [IkaLogs mine requests](https://github.com/RandGor/IkaEasy/pull/3), and [the port, museum, and military advisor](https://github.com/RandGor/IkaEasy/pull/4).
+
 ## Disclaimer
 
 IkaEasy V4 is an unofficial community project maintained by RandGor and is not affiliated with Gameforge. It is intended only for Ikariam. Use it at your own risk and follow the rules of your game server.
