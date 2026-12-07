@@ -237,19 +237,25 @@ class Module extends Parent {
     drawResources(islands, $island) {
         const [name] = $island.attr('title').split(' ');
 
-        const [wood, mine, wonder] = islands[name] || ['-', '-', '-'];
+        const levels = islands[name];
+        const level = index => {
+            const value = Array.isArray(levels) ? levels[index] : null;
+            if (Number.isSafeInteger(value) && value >= 0) return value;
+            if (typeof value === 'string' && /^\d+$/.test(value)) return value;
+            return '-';
+        };
 
-        const $mine = $island.find('.tradegood');
-        const $wonder = $island.find('.wonder');
+        $island.find('.tradegood').append(
+            $('<span class="ikaeasy-resource ikaeasy-resource-mine ikaeasy-l--20 ikaeasy-d-n">').text(level(1))
+        );
+        $island.find('.wonder').append(
+            $('<span class="ikaeasy-resource ikaeasy-resource-wonder ikaeasy-t-20 ikaeasy-l--20 ikaeasy-d-n">').text(level(2))
+        );
 
-        $mine
-            .append(`<span class="ikaeasy-resource ikaeasy-resource-mine ikaeasy-l--20 ikaeasy-d-n">${mine}</span>`);
-
-        $wonder
-            .append(`<span class="ikaeasy-resource ikaeasy-resource-wonder ikaeasy-t-20 ikaeasy-l--20 ikaeasy-d-n">${wonder}</span>`);
-
-        $island
-            .append(`<div class="ikaeasy-resource ikaeasy-resource-wood ikaeasy-b-70 ikaeasy-l-55 ikaeasy-d-n"><div class="ikaeasy-resource-icon ikaeasy-w-24 ikaeasy-h-20" style="background-image: url(/cdn/all/both/resources/icon_wood.png);"></div><span>${wood}</span></div>`)
+        const $wood = $('<div class="ikaeasy-resource ikaeasy-resource-wood ikaeasy-b-70 ikaeasy-l-55 ikaeasy-d-n">');
+        $wood.append('<div class="ikaeasy-resource-icon ikaeasy-w-24 ikaeasy-h-20" style="background-image: url(/cdn/all/both/resources/icon_wood.png);"></div>');
+        $wood.append($('<span>').text(level(0)));
+        $island.append($wood);
     }
 }
 

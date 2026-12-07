@@ -1,6 +1,5 @@
 import { VERSION } from './const.js';
 import Event from './helper/event.js';
-import IkalogsRu from './helper/ikalogsRu.js';
 import Whatnews from './helper/whatnews.js';
 import UpdateChecker from './helper/updateChecker.js';
 import CinemaSession from './helper/cinemaSession.js';
@@ -72,30 +71,6 @@ class Navigation extends Event {
         $('head').append(`<link href="${chrome.runtime.getURL('css/academy-payback.css')}?${VERSION}" rel="stylesheet" type="text/css" />`);
         $('head').append(`<script type="text/javascript" src="${chrome.runtime.getURL('inner/ikaeasy.js')}"></script>`);
 
-        IkalogsRu.getMines().then(data => {
-            window.islandsInfo = data;
-
-            // этот код использовался для первичной отрисовки
-            // $('#map1 .islandTile').toArray().forEach(island => {
-            //     const $island = $(island);
-
-            //     const [name] = $island.attr('title').split(' ');
-
-            //     const [wood, mine, wonder] = data[name] || ['-', '-', '-'];
-
-            //     const $mine = $island.find('.tradegood');
-            //     const $wonder = $island.find('.wonder');
-
-            //     $mine
-            //         .append(`<span class="ikaeasy-resource ikaeasy-l--20">${mine}</span>`);
-
-            //     $wonder
-            //         .append(`<span class="ikaeasy-resource ikaeasy-t-20 ikaeasy-l--20">${wonder}</span>`);
-
-            //     $island
-            //         .append(`<div class="ikaeasy-resource ikaeasy-b-70 ikaeasy-l-55"><div class="ikaeasy-resource-icon ikaeasy-w-24 ikaeasy-h-20" style="background-image: url(skin/resources/icon_wood.png);"></div><span>${wood}</span></div>`)
-            // });
-        });
     }
 
     async _update(bg, tpl) {

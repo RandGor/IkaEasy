@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>World map mine levels</title>
+<pre id="result">Running</pre>
+<script src="../../js/libs/jquery.js"></script>
+<script type="module">
+    const output = document.querySelector('#result');
+    try {
+        // Only the authentication check runs when the API module is imported.
+        globalThis.chrome ??= {};
+        chrome.runtime = {
+            getURL: path => new URL('../../' + path, location.href).href,
+            sendMessage(message, callback) { callback(null); }
+        };
+        const {default: MapSearch} = await import('../../js/page/modules/worldmap-islandSearch.js');
+        for (const [data, expected] of [
+            [{Alpha: [0, '12', 3]}, ['0', '12', '3']],
+            [{}, ['-', '-', '-']],
+            [{Alpha: 'bad row'}, ['-', '-', '-']],
+            [{Alpha: [42]}, ['42', '-', '-']],
+            [{Alpha: ['<b>test</b>', null, {}]}, ['-', '-', '-']],
+        ]) {
+            const tile = $('<div title="Alpha (1:1)"><i class="tradegood"></i><i class="wonder"></i></div>');
+            MapSearch.prototype.drawResources(data, tile);
+            const values = ['.ikaeasy-resource-wood span', '.tradegood span', '.wonder span']
+                .map(selector => tile.find(selector).text());
+            if (JSON.stringify(values) !== JSON.stringify(expected) || tile.find('b').length) {
+                throw new Error('Unexpected map labels: ' + JSON.stringify(values));
+            }
+        }
+        output.textContent = 'PASS';
+    } catch (error) {
+        output.textContent = error.stack;
+    }
+</script>
