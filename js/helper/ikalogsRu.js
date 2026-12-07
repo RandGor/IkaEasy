@@ -46,18 +46,15 @@ class IkalogsRu extends Event {
     }
 
     getMines() {
-        const server = getServerDomain();
-        const world = getServerWorld().substring(1);
-
-        // getServerWorld() falls back to "s?" outside an Ikariam game world.
-        // Do not send "world=?" to IkaLogs: its API expects a numeric WorldId.
-        if (!/^\d+$/.test(world)) {
-            return Promise.resolve(null);
+        const match = /^s(\d+)-([a-z]+)\.ikariam\.gameforge\.com$/i.exec(location.hostname);
+        if (!match) {
+            return Promise.resolve({});
         }
+        const [, world, server] = match;
 
         return new Promise(resolve => {
             chrome.runtime.sendMessage({ cmd: 'ajax', url: `common/world/mines?server=${server}&world=${world}` }, (result) => {
-                resolve(result);
+                resolve(result && typeof result === 'object' && !Array.isArray(result) ? result : {});
             });
         });
     }
