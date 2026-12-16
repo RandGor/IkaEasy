@@ -4,6 +4,18 @@ import { parseTimeString, getInt } from '../../utils.js';
 
 const RESOURCES_LIST = [Resources.CITIZENS, Resources.WOOD, Resources.SULFUR, Resources.WINE, Resources.GLASS];
 
+function unitLimit(remaining, cost, selected = 0) {
+    let limit = Infinity;
+    for (const type of RESOURCES_LIST) {
+        if (cost[type] > 0) {
+            // Return this row's full cost before rounding, even for fractional input.
+            const available = remaining[type] + selected * cost[type];
+            limit = Math.min(limit, Math.floor(available / cost[type]));
+        }
+    }
+    return Number.isFinite(limit) ? Math.max(0, limit) : 0;
+}
+
 class Page extends Parent {
 
     init() {
@@ -76,17 +88,62 @@ class Page extends Parent {
     }
 
     prepare() {
-        if (this.options.get('units_max', true)) {
-            this.addMaxValue();
+        this.destroy();
+        if (!this.options.get('units_max', true)) return;
 
-            $('.forminput input.textfield').on('change input', () => {
-                this.updateMaxUnits();
-            });
+        this.$unitList = $('ul#units');
+        if (!this.$unitList.length) return;
 
-            $('.sliderinput').mouseup(() => {
-                this.updateMaxUnits();
-            });
+        const update = () => this.updateMaxUnits();
+        const quantityField = '.forminput input.textfield';
+        this.$unitList.on('input.ikaeasyMax change.ikaeasyMax', quantityField, (event) => {
+            this.updateMaxUnits(event.currentTarget);
+        });
+
+        // The game can clamp the value on blur without changing the totals.
+        // Native focusout bubbles after blur, even when jQuery simulates it earlier.
+        this.onUnitFocusOut = (event) => {
+            if (event.target.matches(quantityField)) update();
+        };
+        this.$unitList[0].addEventListener('focusout', this.onUnitFocusOut);
+
+        const $buttons = this.$unitList.find('li.unit .forminput > .textfieldContainer > a');
+        $buttons.each((index, button) => {
+            $(button).data('ikaeasyMaxLabel', button.textContent).addClass('ikaeasy_barracks_max');
+        });
+        $buttons.on('click.ikaeasyMax', (event) => {
+            event.preventDefault();
+            const $button = $(event.currentTarget);
+            const max = $button.data('ikaeasyMax');
+            if (max > 0) {
+                $button.closest('.forminput').find('input.textfield').val(max).click();
+                update();
+            }
+        });
+        this.addMaxValue();
+
+        // Sliders can change input values silently, even after mouseup.
+        // Both the barracks and shipyard update the totals outside the unit list.
+        const costs = this.$unitList.closest('form').find('#accumulatedUnitCosts')[0];
+        if (costs) {
+            this.costObserver = new MutationObserver(update);
+            this.costObserver.observe(costs, { childList: true, characterData: true, subtree: true });
+        } else {
+            this.$unitList.on('mouseup.ikaeasyMax click.ikaeasyMax', '.sliderinput', update);
         }
+    }
+
+    destroy() {
+        this.costObserver?.disconnect();
+        this.costObserver = null;
+        this.$unitList?.[0]?.removeEventListener('focusout', this.onUnitFocusOut);
+        this.onUnitFocusOut = null;
+        this.$unitList?.off('.ikaeasyMax').find('.ikaeasy_barracks_max').each((index, button) => {
+            const $button = $(button);
+            $button.off('.ikaeasyMax').removeClass('ikaeasy_barracks_max')
+                .text($button.data('ikaeasyMaxLabel')).removeData('ikaeasyMax ikaeasyMaxLabel');
+        });
+        this.$unitList = null;
     }
 
     _getResourceForUnit(type, $resources) {
@@ -102,7 +159,7 @@ class Page extends Parent {
         this.cityResources = this._city.resources;
         this.resources = [];
 
-        _.each($('ul#units li.unit'), (el) => {
+        _.each(this.$unitList.find('li.unit'), (el) => {
             let $el = $(el);
             let $resources = $('ul.resources', $el);
 
@@ -117,56 +174,38 @@ class Page extends Parent {
         this.updateMaxUnits();
     }
 
-    updateMaxUnits(){
-        let currentUnitsCosts = {
-            [Resources.CITIZENS] : 0,
-            [Resources.WOOD]     : 0,
-            [Resources.SULFUR]   : 0,
-            [Resources.WINE]     :  0,
-            [Resources.GLASS]    : 0
-        };
-
-        let $units = $('ul#units li.unit');
-        _.each($units, (el, index) => {
-            let cnt = getInt($('div.forminput input', el).val());
-            if (!cnt) {
-                return;
-            }
-
-            _.each(currentUnitsCosts, (v, k) => {
-                currentUnitsCosts[k] += cnt * this.resources[index][k];
-            });
+    updateMaxUnits(editedField = document.activeElement) {
+        const remaining = { ...this.cityResources };
+        const rows = Array.from(this.$unitList.find('li.unit'), (el, index) => {
+            const field = el.querySelector('.forminput input.textfield');
+            const value = Number(field?.value);
+            const count = value > 0 && value <= Number.MAX_SAFE_INTEGER ? value : 0;
+            return { el, field, count, cost: this.resources[index] };
         });
 
-        _.each($units, (el, index) => {
-            let max = 99999999999;
-            let cnt = getInt($('div.forminput input', el).val());
-
-            _.each(RESOURCES_LIST, (type) => {
-                let unit = this.resources[index];
-                if (unit[type] !== null) {
-                    let cityRes = this.cityResources[type] - currentUnitsCosts[type] + cnt * unit[type];
-                    if (cityRes <= 0) {
-                        max = 0;
-                    } else {
-                        max = Math.min(max, Math.floor(cityRes / unit[type]));
-                    }
-                }
-            });
-
-            let $btn = $('.forminput > .textfieldContainer > a', el);
-            if ($btn.length) {
-                $btn.addClass('ikaeasy_barracks_max').html(` / ${max}`);
-                $btn.off('click').click((e) => {
-                    e.preventDefault();
-
-                    if (max > 0) {
-                        $('div.forminput input', el).val(max).click();
-                        this.updateMaxUnits();
-                    }
-                });
+        function reserve({ cost, count }) {
+            for (const type of RESOURCES_LIST) {
+                if (cost[type] > 0) remaining[type] -= count * cost[type];
             }
-        });
+        }
+
+        // Keep the other selections intact while the game validates a typed value.
+        const edited = rows.find(row => row.field === editedField);
+        for (const row of rows) {
+            if (row !== edited) reserve(row);
+        }
+        if (edited) {
+            edited.count = Math.min(edited.count, unitLimit(remaining, edited.cost));
+            reserve(edited);
+        }
+
+        for (const { el, cost, count } of rows) {
+            const max = unitLimit(remaining, cost, count);
+            const $btn = $('.ikaeasy_barracks_max', el);
+            if ($btn.length && $btn.data('ikaeasyMax') !== max) {
+                $btn.data('ikaeasyMax', max).text(` / ${max}`);
+            }
+        }
     }
 }
 

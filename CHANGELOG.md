@@ -6,6 +6,10 @@ The project follows its existing four-part version format. Dates use `YYYY-MM-DD
 
 ## [Unreleased]
 
+### Fixed
+
+- The Barracks and Shipyard now update the maximum for each unit or ship as you move sliders or edit quantities. The calculation accounts for the citizens and resources needed for other selections, including fractional quantities.
+
 ## [4.0.0.8] - 2026-12-07
 
 ### Fixed
